@@ -42,31 +42,48 @@ video.addEventListener('playing', () => {
         if (exp !== lastExp) {
           lastExp = exp
           const ele = document.getElementById('pre')
+
+          const text= document.getElementById('text')
+          const des = document.getElementById('des')
           if (ele) {
             // ele.innerText = "You're " + exp + " now!"
             switch (exp) {
               case 'happy':
                 ele.style.backgroundImage = "url('../images/happy.png')";
+                text.innerText = "You're " + exp + " now!"
+                des.innerText = "Happiness is contagious!"
                 break
               case 'angry':
 
-                 ele.style.backgroundImage = "url('../images/angry.png')";
+                ele.style.backgroundImage = "url('../images/angry.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = "Don't be angry, be happy :)"
                 ele.style.color = 'red'
                 break
               case 'neutral':
-                 ele.style.backgroundImage = "url('../images/ne.png')";
+                ele.style.backgroundImage = "url('../images/ne.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = "On energy saving mode :)"
                 break
               case 'disgusted':
-                 ele.style.backgroundImage = "url('../images/dis.png')";
+                ele.style.backgroundImage = "url('../images/dis.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = "Happiness is contagious!"
                 break
               case 'fearful':
                 ele.style.backgroundImage = "url('../images/fear.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = "Embrace your fears, they make you stronger!"
                 break
               case 'sad':
                 ele.style.backgroundImage = "url('../images/sad.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = "Broken but breathing"
                 break
               case 'surprised':
                 ele.style.backgroundImage = "url('../images/surp.png')";
+                  text.innerText = "You're " + exp + " now!"
+                   des.innerText = " Unbelievable!"
                 break
             }
             if (clearId) clearTimeout(clearId)

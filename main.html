@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Face Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0d0d;
+    font-family: 'Inter', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Top bar ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 52px;
+    border-bottom: 1px solid #1e1e1e;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.05em;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #2ecc71;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+  }
+
+  /* ── Labels ── */
+  .labels {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    padding: 14px 32px 0;
+    flex-shrink: 0;
+        flex-direction: column;
+  }
+
+  #text {
+    font-size: 18px;
+    font-weight: 900;
+    color: #444;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  #des {
+    font-size: 30px;
+    font-weight: 900;
+    color: #7ec845;
+    text-align: center;
+    letter-spacing: 0.03em;
+    min-height: 28px;
+  }
+
+  /* ── Main two-column content ── */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 16px 32px 20px;
+    min-height: 0;
+  }
+
+  /* ── Left: video + canvas ── */
+  .video-wrap {
+    position: relative;
+    width: 640px;
+    height: 480px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #111;
+    flex-shrink: 0;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5), 0 0 0 1px #1e1e1e;
+  }
+
+  #video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 640px;
+    height: 480px;
+    display: block;
+    object-fit: cover;
+  }
+
+  canvas {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 640px !important;
+    height: 480px !important;
+  }
+
+  /* ── Right: prediction image panel ── */
+  .predict {
+    width: 600px;
+    height: 480px;
+    border-radius: 10px;
+    background: #111;
+    border: 1px solid #1e1e1e;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 33px;
+    font-weight: bolder;
+    text-align: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    color: #fff;
+    position: relative;
+  }
+
+  /* Dim overlay so text stays readable over images */
+  .predict::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.35);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .predict-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #2a2a2a;
+    pointer-events: none;
+  }
+
+  .predict-placeholder svg {
+    opacity: 0.4;
+  }
+
+  .predict-placeholder span {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <span class="brand">Face Detector</span>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      Live
+    </div>
+  </header>
+
+  <div class="labels">
+    <div id="text">Detecting!</div>
+    <div id="des">...</div>
+  </div>
+
+  <div class="main">
+
+    <!-- Left: video feed -->
+    <div class="video-wrap">
+      <video id="video" width="640" height="480" autoplay muted></video>
+      <!-- canvas appended here by script.js -->
+    </div>
+
+    <!-- Right: prediction image + label -->
+    <div class="predict" id="pre">
+      <div class="predict-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <span>Awaiting result</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="faceapi.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+    // Move any canvas appended to <body> by script.js into .video-wrap
+    const wrap = document.querySelector('.video-wrap');
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('body > canvas').forEach(c => wrap.appendChild(c));
+    });
+    observer.observe(document.body, { childList: true });
+  </script>
+
+</body>
+</html>
